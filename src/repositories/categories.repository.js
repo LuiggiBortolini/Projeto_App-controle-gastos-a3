@@ -1,7 +1,12 @@
 const db = require('../config/db');
 
-exports.findAll = async (uid) =>
-  (await db.query('SELECT * FROM categories WHERE user_uid=$1 ORDER BY name', [uid])).rows;
+// filtro opcional: type ('income' | 'expense')
+exports.findAll = async (uid, { type } = {}) => {
+  const params = [uid];
+  let where = 'WHERE user_uid=$1';
+  if (type) { params.push(type); where += ` AND type=$${params.length}`; }
+  return (await db.query(`SELECT * FROM categories ${where} ORDER BY name`, params)).rows;
+};
 
 exports.findById = async (id, uid) =>
   (await db.query('SELECT * FROM categories WHERE id=$1 AND user_uid=$2', [id, uid])).rows[0];
@@ -21,3 +26,10 @@ exports.update = async (id, uid, { name, type }) =>
 
 exports.remove = async (id, uid) =>
   (await db.query('DELETE FROM categories WHERE id=$1 AND user_uid=$2', [id, uid])).rowCount > 0;
+
+// quantos lançamentos usam esta categoria
+exports.countTransactions = async (id, uid) =>
+  Number((await db.query(
+    'SELECT COUNT(*) FROM transactions WHERE category_id=$1 AND user_uid=$2',
+    [id, uid]
+  )).rows[0].count);
