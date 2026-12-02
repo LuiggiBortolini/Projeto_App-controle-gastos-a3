@@ -6,3 +6,6 @@ const pool = new Pool({
 });
 
 module.exports = pool;
+
+// Erro em conexão ociosa do pool não deve derrubar a API
+pool.on('error', (err) => console.error('Erro inesperado no pool do PostgreSQL:', err.message));

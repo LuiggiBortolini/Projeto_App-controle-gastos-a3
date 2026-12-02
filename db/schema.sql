@@ -20,3 +20,4 @@ CREATE TABLE IF NOT EXISTS transactions (
 );
 CREATE INDEX IF NOT EXISTS idx_transactions_user_date ON transactions(user_uid, date);
 CREATE INDEX IF NOT EXISTS idx_categories_user ON categories(user_uid);
+CREATE INDEX IF NOT EXISTS idx_transactions_category ON transactions(category_id);  -- checagem de exclusão de categoria e joins

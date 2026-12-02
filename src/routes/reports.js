@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const db = require('../config/db');
+const { monthRange } = require('../utils/month');
 const validate = require('../middlewares/validate');
 const v = require('../validators/reports.validator');
 
@@ -13,14 +14,15 @@ const previousMonth = (month) => {
 
 // Totais de um mês para um usuário
 async function summarize(uid, month) {
+  const { start, end } = monthRange(month);
   const { rows } = await db.query(
     `SELECT c.name AS category, c.type, SUM(t.amount) AS total
        FROM transactions t
        JOIN categories c ON c.id = t.category_id
-      WHERE t.user_uid=$1 AND to_char(t.date,'YYYY-MM')=$2
+      WHERE t.user_uid=$1 AND t.date >= $2 AND t.date < $3
       GROUP BY c.name, c.type
       ORDER BY total DESC`,
-    [uid, month]
+    [uid, start, end]
   );
 
   const byCategory = rows.map((r) => ({ category: r.category, type: r.type, total: Number(r.total) }));

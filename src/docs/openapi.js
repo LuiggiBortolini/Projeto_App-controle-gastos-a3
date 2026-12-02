@@ -40,7 +40,7 @@ module.exports = {
     title: 'API Controle de Gastos',
     version: '1.0.0',
     description:
-      'API REST de controle de gastos pessoais. Autenticação pelo Firebase: use o botão Authorize e cole o idToken (JWT).',
+      'API REST de controle de gastos pessoais. Autenticação pelo Firebase: use o botão Authorize e cole o idToken (JWT). Limite geral de 100 requisições por minuto por IP (resposta 429 ao exceder).',
   },
   servers: [{ url: '/api' }],
   tags: [
@@ -107,6 +107,13 @@ module.exports = {
   },
   paths: {
     '/health': { get: { tags: ['Geral'], summary: 'Status da API', responses: { 200: ok('API no ar') } } },
+    '/health/db': {
+      get: {
+        tags: ['Geral'],
+        summary: 'Status da API e da conexão com o banco',
+        responses: { 200: ok('API e banco no ar'), 503: ok('Banco indisponível', ref('Error')) },
+      },
+    },
 
     '/auth/register': {
       post: {

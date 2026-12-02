@@ -1,9 +1,21 @@
 const router = require('express').Router();
 const authenticate = require('../middlewares/auth');
 const requireRole = require('../middlewares/requireRole');
+const db = require('../config/db');
 
 // Públicas
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
+
+// Verifica também a conexão com o PostgreSQL (503 se o banco estiver fora)
+router.get('/health/db', async (req, res) => {
+  try {
+    await db.query('SELECT 1');
+    res.json({ status: 'ok', database: 'ok' });
+  } catch (e) {
+    res.status(503).json({ status: 'error', database: 'indisponível' });
+  }
+});
+
 router.use('/auth', require('./auth'));
 
 // Protegidas (exigem JWT do Firebase)

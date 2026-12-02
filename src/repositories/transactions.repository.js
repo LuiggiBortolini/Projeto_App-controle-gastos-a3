@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { monthRange } = require('../utils/month');
 
 const SELECT = `
   SELECT t.id, t.description, t.amount, t.date, t.category_id,
@@ -11,7 +12,11 @@ const SELECT = `
 exports.findAll = async (uid, { month, category_id, page = 1, limit = 20 } = {}) => {
   const params = [uid];
   let where = ' WHERE t.user_uid=$1';
-  if (month) { params.push(month); where += ` AND to_char(t.date,'YYYY-MM')=$${params.length}`; }
+  if (month) {
+    const { start, end } = monthRange(month);
+    params.push(start, end);
+    where += ` AND t.date >= $${params.length - 1} AND t.date < $${params.length}`;
+  }
   if (category_id) { params.push(category_id); where += ` AND t.category_id=$${params.length}`; }
 
   const countResult = await db.query(`SELECT COUNT(*) FROM transactions t${where}`, params);

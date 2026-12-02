@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const admin = require('../config/firebase');
 const db = require('../config/db');
+const { monthRange } = require('../utils/month');
 const validate = require('../middlewares/validate');
 const v = require('../validators/admin.validator');
 
@@ -62,7 +63,11 @@ router.get('/transactions', validate(v.transactionsQuery, 'query'), async (req, 
     const params = [];
     let where = 'WHERE 1=1';
     if (user_uid) { params.push(user_uid); where += ` AND t.user_uid=$${params.length}`; }
-    if (month) { params.push(month); where += ` AND to_char(t.date,'YYYY-MM')=$${params.length}`; }
+    if (month) {
+      const { start, end } = monthRange(month);
+      params.push(start, end);
+      where += ` AND t.date >= $${params.length - 1} AND t.date < $${params.length}`;
+    }
 
     const countResult = await db.query(`SELECT COUNT(*) FROM transactions t ${where}`, params);
     const total = Number(countResult.rows[0].count);
