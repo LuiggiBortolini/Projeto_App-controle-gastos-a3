@@ -3,10 +3,16 @@ const categories = require('../repositories/categories.repository');
 
 const validAmount = (v) => !Number.isNaN(Number(v)) && Number(v) > 0;
 
+// GET /api/transactions?month=&category_id=&page=&limit=
+// Resposta: { data, page, limit, total, totalPages }
 exports.list = async (req, res, next) => {
   try {
     const { month, category_id } = req.query;
-    res.json(await repo.findAll(req.user.uid, { month, category_id }));
+    const page = req.query.page || 1;
+    const limit = req.query.limit || 20;
+
+    const { rows, total } = await repo.findAll(req.user.uid, { month, category_id, page, limit });
+    res.json({ data: rows, page, limit, total, totalPages: Math.ceil(total / limit) });
   } catch (e) { next(e); }
 };
 

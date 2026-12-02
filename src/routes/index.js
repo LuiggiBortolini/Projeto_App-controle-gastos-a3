@@ -2,8 +2,9 @@ const router = require('express').Router();
 const authenticate = require('../middlewares/auth');
 const requireRole = require('../middlewares/requireRole');
 
-// Pública
+// Públicas
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
+router.use('/auth', require('./auth'));
 
 // Protegidas (exigem JWT do Firebase)
 router.get('/me', authenticate, (req, res) => res.json(req.user));

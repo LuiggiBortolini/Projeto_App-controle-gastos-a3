@@ -27,12 +27,27 @@ const update = z
   .partial()
   .refine((o) => Object.keys(o).length > 0, { message: 'Envie ao menos um campo para atualizar' });
 
+const page = z.coerce
+  .number({ invalid_type_error: 'page deve ser um inteiro maior que 0' })
+  .int('page deve ser um inteiro maior que 0')
+  .min(1, 'page deve ser um inteiro maior que 0')
+  .default(1);
+
+const limit = z.coerce
+  .number({ invalid_type_error: 'limit deve ser um inteiro entre 1 e 100' })
+  .int('limit deve ser um inteiro entre 1 e 100')
+  .min(1, 'limit deve ser um inteiro entre 1 e 100')
+  .max(100, 'limit deve ser um inteiro entre 1 e 100')
+  .default(20);
+
 const listQuery = z.object({
   month: z
     .string()
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'month deve estar no formato YYYY-MM')
     .optional(),
   category_id: category_id.optional(),
+  page,
+  limit,
 });
 
 module.exports = { create, update, listQuery };

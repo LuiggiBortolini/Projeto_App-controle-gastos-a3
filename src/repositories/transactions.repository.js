@@ -6,13 +6,24 @@ const SELECT = `
     FROM transactions t
     JOIN categories c ON c.id = t.category_id`;
 
-// filtros opcionais: month (YYYY-MM) e category_id
-exports.findAll = async (uid, { month, category_id } = {}) => {
+// filtros opcionais: month (YYYY-MM) e category_id; paginação: page e limit
+// Retorna { rows, total }
+exports.findAll = async (uid, { month, category_id, page = 1, limit = 20 } = {}) => {
   const params = [uid];
   let where = ' WHERE t.user_uid=$1';
   if (month) { params.push(month); where += ` AND to_char(t.date,'YYYY-MM')=$${params.length}`; }
   if (category_id) { params.push(category_id); where += ` AND t.category_id=$${params.length}`; }
-  return (await db.query(`${SELECT}${where} ORDER BY t.date DESC, t.id DESC`, params)).rows;
+
+  const countResult = await db.query(`SELECT COUNT(*) FROM transactions t${where}`, params);
+  const total = Number(countResult.rows[0].count);
+
+  const offset = (page - 1) * limit;
+  const { rows } = await db.query(
+    `${SELECT}${where} ORDER BY t.date DESC, t.id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    [...params, limit, offset]
+  );
+
+  return { rows, total };
 };
 
 exports.findById = async (id, uid) =>
